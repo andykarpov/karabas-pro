@@ -201,6 +201,13 @@ SPI mode 0, старший бит первым. Частота: 1 МГц в Ф2,
 - **Переходник USB → PS/2 на RP2040** (`tools/usb-ps2-bridge`, README там же): USB-клавиатура и
   мышь (один приёмник) → PS/2 CON5 / CON6; UART AVR (J6) ↔ USB serial компьютера в обе стороны.
   Распиновка — в README. Собирается (`pio run`), на железе не проверен.
+- **Переходник на голых чипах** (2026-11-21, по просьбе владельца; `tools/karabas-pro-bridge`,
+  схема `pcb/karabas-pro-bridge`): то же плюс USB-Blaster (JTAG FPGA и CPLD, J2) и AVR ISP
+  (STK500v1, J5) в одном составном USB-устройстве, pico-sdk + TinyUSB. Вставляется вилками в
+  CON5 / CON6 (оттуда питание), JTAG / ISP / UART — шлейфами. Уровни через SN74LV4T125 (Ioff),
+  в выключенную плату ничего не идёт. ISP проверен хост-стендом (avrdude против модели
+  ATmega328P, 6 мутаций), схема — ERC и `check_nets.py` против `board.h`. На железе не
+  проверен; плата не разведена (вилки mini-DIN на плату ещё подобрать).
 - **Команды `AT+KARABAS=` в AVR** (`docs/AT_KARABAS.md`, `src/at_cmd.c`), по образцу Karabas Go:
   `key`, `type`, `hold` / `release`, `mouse`, `click`, `pad` / `padhold`, `osd` (пункты меню
   по имени), `version`, `state`, `reset`, `magic`. UART теперь включён и в релизной сборке

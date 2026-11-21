@@ -86,3 +86,15 @@
   Quartus из приватного `andykarpov/quartus13-dist`, имеет срок действия. Когда он
   истечёт, сборки FPGA в CI упадут на шаге «Download Quartus tarball»: выпустить
   новый токен (Contents: Read-only, только этот репозиторий) и обновить секрет.
+
+## Переходник `tools/karabas-pro-bridge` (Needs hardware)
+
+- **Quartus и составное устройство.** Проверить `jtagconfig` / `quartus_pgm` (в Docker с
+  `--device /dev/bus/usb`) на переходнике: примет ли jtagd USB-Blaster с двумя CDC рядом.
+  Если нет: режим MODE (один Blaster), а в прошивке подумать о дескрипторах.
+- **JTAG по шлейфу:** `.sof`, `.jic` через SFL, `.pof` CPLD; при сбоях снизить TCK
+  (`delay_cycles()` в `blaster.c`).
+- **ISP через TXB0104 платы:** запись AVR avrdude на 1 МГц SCK, затем связь AVR и FPGA с
+  подключённым переходником на 8 МГц (`link checks N errors 0`).
+- **Плата переходника:** подобрать вилки mini-DIN 6 на плату (шаг CON5 / CON6 15,494 мм),
+  развести, оформить.
