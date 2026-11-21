@@ -19,8 +19,9 @@ JTAG, ISP и UART подключаются шлейфами. Один USB-каб
 JTAG, ISP и UART на угловых разъёмах, шлейфы уходят вбок.
 
 Схема: `pcb/karabas-pro-bridge/karabas-pro-bridge.kicad_sch`, это голые чипы: RP2040, flash,
-кварц, LDO и SN74LV4T125. Схему строит `pcb/karabas-pro-bridge/gen_sch.py`, а
-`check_nets.py` сверяет её цепи с выводами `src/board.h`. Плата ещё не разведена.
+кварц, LDO и SN74LV4T125. Первый черновик схемы построил `pcb/karabas-pro-bridge/gen_sch.py`, дальше она правится руками
+в KiCad (генератор больше не запускать: затрёт правки, без `--force` он и не пишет).
+`check_nets.py` сверяет цепи схемы с выводами `src/board.h`. Плата ещё не разведена.
 
 ## Подключение к плате (rev.E)
 
