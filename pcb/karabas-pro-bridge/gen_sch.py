@@ -307,11 +307,13 @@ R("27", "USB_DM_C", "USB_DM", X0 + 48.26, Y0 + 30.48)
 sh.symbol("Device", "D_Schottky", nxt("D"), "SS14", X0 + 76.2, Y0, {"1": "+5V", "2": "VBUS_PC"}, footprint=FP_D)
 sh.symbol("Device", "D_Schottky", nxt("D"), "SS14", X0 + 76.2, Y0 + 12.7, {"1": "+5V", "2": "VTGT"}, footprint=FP_D)
 C("10u", "+5V", "GND", X0 + 96.52, Y0 + 5.08, FP_C10U)
-sh.symbol("Regulator_Linear", "AP2112K-3.3", "U1", "AP2112K-3.3", X0 + 121.92, Y0 + 5.08,
-          {"1": "+5V", "2": "GND", "3": "+5V", "4": "NC", "5": "+3V3"}, footprint="Package_TO_SOT_SMD:SOT-23-5")
-C("1u", "+5V", "GND", X0 + 106.68, Y0 + 5.08)
-C("1u", "+3V3", "GND", X0 + 139.7, Y0 + 5.08)
-C("10u", "+3V3", "GND", X0 + 147.32, Y0 + 5.08, FP_C10U)
+# AMS1117-3.3: dropout about 1.1 V, from about 4.7 V after D1 / D2 there is little margin, but
+# the bridge takes < 100 mA (RP2040 + LEDs; the USB-A keyboard runs from +5V)
+sh.symbol("Regulator_Linear", "AMS1117-3.3", "U1", "AMS1117-3.3", X0 + 121.92, Y0 + 5.08,
+          {"1": "GND", "2": "+3V3", "3": "+5V"}, footprint="Package_TO_SOT_SMD:SOT-223-3_TabPin2")
+C("10u", "+5V", "GND", X0 + 106.68, Y0 + 5.08, FP_C10U)
+C("22u", "+3V3", "GND", X0 + 139.7, Y0 + 5.08, FP_C10U)  # AMS1117 needs >= 22u on the output
+C("100n", "+3V3", "GND", X0 + 147.32, Y0 + 5.08)
 sh.flag("VBUS_PC", X0 + 66.04, Y0 - 12.7)
 sh.flag("VTGT", X0 + 76.2, Y0 + 25.4)
 sh.flag("+5V", X0 + 88.9, Y0 - 12.7)
