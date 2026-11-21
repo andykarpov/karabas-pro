@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "karabas-pro-bridge")(type "KiCad")(uri "${KIPRJMOD}/karabas-pro-bridge.pretty")(options "")(descr "parts of the bridge"))
+)

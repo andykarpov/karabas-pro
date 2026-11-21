@@ -417,7 +417,7 @@ for i, (dev, con, ref) in enumerate((("KB", "keyboard", "J4"), ("MS", "mouse", "
         R("10k", "+3V3", lv, XP - 63.5 + j * 25.4, y - 2.54)
     sh.symbol("Connector", "Mini-DIN-6", ref, f"PS/2 plug ({con})", XP + 17.78, y, {
         "1": f"PS2_{dev}_DAT", "2": "NC", "3": "GND", "4": "VTGT", "5": f"PS2_{dev}_CLK", "6": "NC",
-        }, footprint="")
+        }, footprint="karabas-pro-bridge:MiniDIN-6_Male_Insert_THT")  # gen_fp.py
 
 # ---- level shifters: U4 3.3 -> 5 V (VCC from the board), U5 5 -> 3.3 V (VCC 3.3 V)
 XB, YB = 254.0, 66.04
@@ -463,7 +463,7 @@ XJ = 340.36
 sh.symbol("Connector_Generic", "Conn_02x05_Odd_Even", "J6", "JTAG -> J2 FPGA JTAG", XJ, 172.72, {
     "1": "JTAG_TCK", "2": "GND", "3": "JTAG_TDO", "4": "JTAG_VREF", "5": "JTAG_TMS",
     "6": "NC", "7": "NC", "8": "NC", "9": "JTAG_TDI", "10": "GND"},
-    footprint="Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical")
+    footprint="Connector_IDC:IDC-Header_2x05_P2.54mm_Horizontal")
 R("33", "TCK_R", "JTAG_TCK", XJ - 50.8, 162.56)
 R("33", "TMS_R", "JTAG_TMS", XJ - 43.18, 162.56)
 R("33", "TDI_R", "JTAG_TDI", XJ - 35.56, 162.56)
@@ -473,10 +473,10 @@ R("100k", "VJTAG_S", "GND", XJ - 43.18, 187.96)
 
 sh.symbol("Connector_Generic", "Conn_02x03_Odd_Even", "J7", "ISP -> J5 AVR ISP", XJ, 218.44, {
     "1": "ISP_MISO", "2": "NC", "3": "ISP_SCK", "4": "ISP_MOSI", "5": "ISP_RST", "6": "GND"},
-    footprint="Connector_IDC:IDC-Header_2x03_P2.54mm_Vertical")
+    footprint="Connector_IDC:IDC-Header_2x03_P2.54mm_Horizontal")
 sh.symbol("Connector_Generic", "Conn_01x04", "J8", "UART -> J6 AVR UART", XJ, 248.92, {
     "1": "NC", "2": "GND", "3": "AVR_TX", "4": "AVR_RX"},
-    footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical")
+    footprint="Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Horizontal")
 
 # ---- notes
 sh.text("Karabas-Pro bridge: USB -> PS/2, USB-Blaster (JTAG), AVR ISP, AVR UART.\n"
@@ -497,8 +497,10 @@ sh.text("U4 (питание VTGT = 5 В платы): к плате. Ioff: без
         "74AHCT125 / 74LVC125 по цоколёвке совместимы, но без Ioff.", 205.74, 38.1)
 sh.text("PS/2: вилки mini-DIN 6 в CON5 / CON6 платы, между центрами 15,494 мм\n"
         "(rev.E). Подтяжки 4k7 к 5 В на плате; со стороны 3,3 В 10k.\n"
-        "Футпринт вилок не выбран: зависит от найденной детали.", 299.72, 27.94)
-sh.text("J6 / J7 / J8: те же номера, что у J2 / J5 / J6 платы, прямые шлейфы.\n"
+        "Вилки: колодка контактов кабельной вилки, хвосты сквозь плату (футпринт gen_fp.py,\n"
+        "площадки под обойму по желанию). Плата переходника стоит вертикально за платой.\n"
+        "Координаты контактов по памяти: сверить с колодкой до заказа плат.", 299.72, 27.94)
+sh.text("J6 / J7 / J8: угловые, шлейфы вбок; те же номера, что у J2 / J5 / J6 платы, прямые шлейфы.\n"
         "J6 4 (3,3 В платы) только для GP27: без него JTAG не включается.\n"
         "J7 2 / J8 1 (VCC платы) не подключены: питание идёт через PS/2.", 299.72, 266.7)
 
