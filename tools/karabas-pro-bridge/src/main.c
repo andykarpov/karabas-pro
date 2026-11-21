@@ -14,6 +14,7 @@
 #include "hardware/adc.h"
 #include "hardware/clocks.h"
 #include "hardware/gpio.h"
+#include "hardware/irq.h"
 #include "hardware/uart.h"
 #include "pio_usb.h"
 #include "tusb.h"
@@ -55,23 +56,36 @@ bool jtag_vref_on(void) { return gpio_get(PIN_VJTAG); }
 
 static bool s_uart_on = false;
 
-// GP0 drives the 74HCT125 only while the board is on: its inputs would feed a board that is off
+// AVR -> USB: an interrupt ring, the main loop can be away for a few ms (PS/2 bytes, JTAG)
+static uint8_t s_rx_ring[1024];
+static volatile uint16_t s_rx_head, s_rx_tail;
+
+static void uart_rx_irq(void)
+{
+  while (uart_is_readable(uart0)) {
+    uint8_t c = (uint8_t)uart_get_hw(uart0)->dr;
+    uint16_t next = (uint16_t)((s_rx_head + 1) % sizeof(s_rx_ring));
+    if (next != s_rx_tail) {
+      s_rx_ring[s_rx_head] = c;
+      s_rx_head = next;
+    }
+  }
+}
+
+// GP0 is the UART only while the board is on; else an input, the 10k pull-up holds AVR_RX idle
 static void uart_task(void)
 {
   if (g_blaster_only) return;
   if (s_target != s_uart_on) {
     s_uart_on = s_target;
-    if (s_uart_on) {
-      gpio_set_function(PIN_UART_TX, GPIO_FUNC_UART);
-    } else {
-      gpio_set_function(PIN_UART_TX, GPIO_FUNC_SIO);
-      gpio_set_dir(PIN_UART_TX, GPIO_IN);
-      gpio_pull_down(PIN_UART_TX);
-    }
+    gpio_set_function(PIN_UART_TX, s_uart_on ? GPIO_FUNC_UART : GPIO_FUNC_SIO);
   }
   uint8_t buf[64];
   uint32_t n = 0;
-  while (uart_is_readable(uart0) && n < sizeof(buf)) buf[n++] = (uint8_t)uart_getc(uart0);
+  while (s_rx_tail != s_rx_head && n < sizeof(buf)) {
+    buf[n++] = s_rx_ring[s_rx_tail];
+    s_rx_tail = (uint16_t)((s_rx_tail + 1) % sizeof(s_rx_ring));
+  }
   if (n && tud_cdc_n_connected(0)) {
     tud_cdc_n_write(0, buf, n);
     tud_cdc_n_write_flush(0);
@@ -132,6 +146,15 @@ void usb_wait_poll(void)
 
 static void core1_main(void);
 
+// the USB stack did not start: the USB LED blinks fast, for ever
+static void fail_blink(void)
+{
+  for (;;) {
+    gpio_xor_mask(1u << PIN_LED);
+    sleep_ms(100);
+  }
+}
+
 int main(void)
 {
   set_sys_clock_khz(120000, true); // Pico-PIO-USB: 120 or 240 MHz
@@ -152,15 +175,18 @@ int main(void)
   uart_init(uart0, AVR_BAUD);
   gpio_set_function(PIN_UART_RX, GPIO_FUNC_UART);
   gpio_pull_up(PIN_UART_RX);
-  gpio_set_function(PIN_UART_TX, GPIO_FUNC_SIO);
+  gpio_init(PIN_UART_TX); // input until the board is seen (10k pull-up on the board of the bridge)
   gpio_set_dir(PIN_UART_TX, GPIO_IN);
-  gpio_pull_down(PIN_UART_TX);
+  gpio_disable_pulls(PIN_UART_TX);
+  irq_set_exclusive_handler(UART0_IRQ, uart_rx_irq);
+  irq_set_enabled(UART0_IRQ, true);
+  uart_set_irq_enables(uart0, true, false);
 
   queue_init(&s_q, sizeof(hid_ev_t), 64);
   multicore_launch_core1(core1_main);
 
   tusb_rhport_init_t dev = { .role = TUSB_ROLE_DEVICE, .speed = TUSB_SPEED_AUTO };
-  tusb_init(0, &dev);
+  if (!tusb_init(0, &dev)) fail_blink();
 
   for (;;) {
     tud_task();
@@ -194,7 +220,7 @@ static void core1_main(void)
   cfg.pin_dp = PIN_USBH_DP;
   tuh_configure(1, TUH_CFGID_RPI_PIO_USB_CONFIGURATION, &cfg);
   tusb_rhport_init_t host = { .role = TUSB_ROLE_HOST, .speed = TUSB_SPEED_AUTO };
-  tusb_init(1, &host);
+  if (!tusb_init(1, &host)) return; // core 1 stops; PS/2 from USB stays off, the rest works
   for (;;) tuh_task();
 }
 

@@ -38,7 +38,7 @@ EXPECT = {
     "PIN_LED_ISP": [("R12", "1")],
     "PIN_LED": [("R10", "1")],
     "PIN_VTGT": [("R13", "2"), ("R14", "1")],
-    "PIN_VJTAG": [("R29", "2"), ("R30", "1")],
+    "PIN_VJTAG": [("R30", "2"), ("R31", "1")],
 }
 # the buffers and connectors behind them: (ref, pin) -> (ref, pin) on the board side
 FAR = {

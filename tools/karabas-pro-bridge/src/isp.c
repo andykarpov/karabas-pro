@@ -27,6 +27,7 @@ static uint16_t s_pagesize = 128;   // bytes, of SET_DEVICE
 static uint16_t s_eepromsize = 1024;
 static uint8_t s_buf[256 + 16];
 static bool s_error = false;
+static uint32_t s_last_ms = 0;      // the last command: the AVR is let go 2 s after it
 
 /* ---------------- pins and SPI ---------------- */
 
@@ -139,9 +140,9 @@ static bool start_pmode(void)
 static int getch(void)
 {
   uint32_t t0 = now_ms();
-  while (!tud_cdc_n_available(ITF)) {
+  while (!tud_cdc_n_available(ITF)) { // DTR is not looked at: avrdude may leave it low
     usb_wait_poll();
-    if (!tud_cdc_n_connected(ITF) || now_ms() - t0 > 500) return -1;
+    if (now_ms() - t0 > 500) return -1;
   }
   return tud_cdc_n_read_char(ITF);
 }
@@ -227,8 +228,9 @@ static uint8_t write_flash(int len)
   return STK_OK;
 }
 
-// EEPROM addresses: avrdude 7 with -c stk500v1 loads byte addresses for the EEPROM (word
-// addresses only with -c arduino, as ArduinoISP expects, but that type skips the chip erase)
+// EEPROM addresses: avrdude 7.1 with -c stk500v1 loads byte addresses for the EEPROM (word
+// addresses only with -c arduino, as ArduinoISP expects, but that type skips the chip erase);
+// other avrdude versions are not tried
 static uint8_t write_eeprom(int len)
 {
   uint32_t start = s_here; // byte address
@@ -365,10 +367,12 @@ static void command(uint8_t c)
 void isp_task(void)
 {
   if (g_blaster_only) return;
-  if (s_pmode && (!tud_cdc_n_connected(ITF) || !target_on())) isp_release(); // avrdude is gone
+  // avrdude ends with LEAVE_PROGMODE; if it is killed, the AVR runs again after 2 s of silence
+  if (s_pmode && (!target_on() || now_ms() - s_last_ms > 2000)) isp_release();
   while (tud_cdc_n_available(ITF)) {
     s_error = false;
     command((uint8_t)tud_cdc_n_read_char(ITF));
+    s_last_ms = now_ms();
   }
 }
 

@@ -439,6 +439,7 @@ def lv4_unit(ref, unit, a, oe, y_out, x, y):
 
 # U4: to the board (5 V side)
 lv4_unit("U4", 1, "TX_3V3", "GND", "AVR_RX", XB, YB)
+R("10k", "+3V3", "TX_3V3", XB - 15.24, YB - 7.62)  # AVR_RX idles high while GP0 is an input
 lv4_unit("U4", 2, "MOSI_3V3", "ISP_OE_N", "ISP_MOSI", XB, YB + 20.32)
 lv4_unit("U4", 3, "SCK_3V3", "ISP_OE_N", "ISP_SCK", XB, YB + 40.64)
 lv4_unit("U4", 4, "GND", "ISP_RST_N", "ISP_RST", XB, YB + 60.96)
@@ -482,12 +483,15 @@ sh.text("Karabas-Pro bridge: USB -> PS/2, USB-Blaster (JTAG), AVR ISP, AVR UART.
         "Прошивка: tools/karabas-pro-bridge (board.h = выводы этой схемы).\n"
         "Схема сгенерирована: pcb/karabas-pro-bridge/gen_sch.py, сверка с прошивкой: check_nets.py.", 25.4, 22.86, 1.8)
 sh.text("Питание: от платы через PS/2 (контакт 4, VTGT) и/или от USB-C, через D1 / D2.\n"
-        "В плату ничего не идёт: VTGT только вход (D2), 5 В USB-C в плату не попадают.", 101.6, 27.94)
+        "5 В USB-C в плату не попадают (VTGT только вход, D2). Выключенную плату переходник\n"
+        "подпитывает только через PS/2: 3,3 В -> 10k -> диод BSS138 -> 4k7 платы, ~0,2 мА на линию.", 101.6, 27.94)
 sh.text("RP2040, flash, кварц, RUN / BOOT: как на Karabas Go rev.C.\n"
         "USB к ПК: 27 Ом. USB-host (GP2 / GP3, Pico-PIO-USB): 22 Ом.", 91.44, 220.98)
 sh.text("U4 (питание VTGT = 5 В платы): к плате. Ioff: без 5 В платы\n"
         "выходы в Z и входы ничего не питают. ~OE MOSI / SCK = GP16, RESET = GP15\n"
         "(вход A = GND: открытый сток), подтяжки 10k: при сбросе RP2040 линии отпущены.\n"
+        "Но U4 питается от платы раньше, чем встанут 3,3 В: при включении переходника\n"
+        "в работающую плату AVR коротко сбрасывается. TX_3V3: 10k к 3,3 В (AVR_RX = 1).\n"
         "U5 (3,3 В): от платы, входы терпят 5 В. MISO без подтяжки к питанию:\n"
         "на плате MISO идёт через TXB0104 (подтяжки меньше 50k ему мешают).\n"
         "74AHCT125 / 74LVC125 по цоколёвке совместимы, но без Ioff.", 205.74, 38.1)

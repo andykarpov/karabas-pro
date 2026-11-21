@@ -93,7 +93,7 @@ uint32_t tud_cdc_n_write_flush(uint8_t itf)
   s_tx_n = 0;
   return 0;
 }
-bool tud_cdc_n_connected(uint8_t itf) { (void)itf; return true; }
+bool tud_cdc_n_connected(uint8_t itf) { (void)itf; return false; } // a pty has no DTR: isp.c must not need it
 void tud_cdc_n_get_line_coding(uint8_t itf, cdc_line_coding_t *lc) { (void)itf; lc->bit_rate = 115200; }
 
 /* ---------------- the AVR ---------------- */
